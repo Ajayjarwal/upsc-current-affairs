@@ -1,7 +1,8 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 export function useModal(onEscape:()=>void) {
- const ref=useRef<HTMLElement>(null),escape=useRef(onEscape);escape.current=onEscape;
+ const ref=useRef<HTMLElement>(null);
+ const escape=useEffectEvent(onEscape);
  useEffect(()=>{
   const root=ref.current;if(!root)return;
   const previous=document.activeElement as HTMLElement|null;
@@ -9,7 +10,7 @@ export function useModal(onEscape:()=>void) {
   const frame=requestAnimationFrame(()=>{if(!root.contains(document.activeElement))(root.querySelector<HTMLElement>('[autofocus]')||focusable()[0])?.focus();});
   function key(e:KeyboardEvent){
    const dialogs=document.querySelectorAll('[role="dialog"],[role="alertdialog"]');if(dialogs[dialogs.length-1]!==root)return;
-   if(e.key==='Escape'){e.preventDefault();escape.current();}
+   if(e.key==='Escape'){e.preventDefault();escape();}
    if(e.key==='Tab'){const els=focusable(),first=els[0],last=els[els.length-1];if(e.shiftKey&&(document.activeElement===first||!root!.contains(document.activeElement))){e.preventDefault();last?.focus();}else if(!e.shiftKey&&(document.activeElement===last||!root!.contains(document.activeElement))){e.preventDefault();first?.focus();}}
   }
   document.addEventListener('keydown',key);return()=>{cancelAnimationFrame(frame);document.removeEventListener('keydown',key);previous?.focus();};

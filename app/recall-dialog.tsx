@@ -4,9 +4,10 @@ import { ChevronLeft, ChevronRight, Maximize2, Minimize2, X } from 'lucide-react
 import { formatNewsDate, SUBJECTS, today, type Article } from './model';
 import { safeHtml } from './sanitize';
 import { exampleBody } from './example-text';
-import { currentRecall, isDue, parseRecallProgress, prioritiseExamples, recallCue, reviewExample, shuffleExamples, type RecallGrade } from './example-recall';
+import { currentRecall, isDue, prioritiseExamples, recallCue, reviewExample, shuffleExamples, type RecallGrade } from './example-recall';
 import { matchingRecallEntries, type RecallDates } from './recall-filters';
 import RecallQuestionEditor from './recall-question-editor';
+import { loadRecallProgress, saveRecallItem } from './recall-storage';
 import { useModal } from './use-modal';
 
 type Props = {
@@ -35,7 +36,7 @@ export default function RecallDialog({entries,isExamples,storageKey,initialSubje
   const [large,setLarge]=useState(false);
   const [storageError,setStorageError]=useState('');
   const [progress,setProgress]=useState(()=>{
-    try{return parseRecallProgress(localStorage.getItem(storageKey));}catch{return {};}
+    try{return loadRecallProgress(localStorage,storageKey,entries.map(item=>item.id));}catch{return {};}
   });
   const ref=useModal(onClose);
   const reader=useRef<HTMLDivElement>(null);
@@ -61,6 +62,15 @@ export default function RecallDialog({entries,isExamples,storageKey,initialSubje
     cueHeading.current?.focus({preventScroll:true});
   },[entry?.id,finished]);
 
+  useEffect(()=>{
+    function sync(event:StorageEvent) {
+      if (event.storageArea!==localStorage || (event.key!==null && event.key!==storageKey && !event.key.startsWith('upsc-recall-item:'))) return;
+      try {setProgress(loadRecallProgress(localStorage,storageKey,entries.map(item=>item.id)));}catch{}
+    }
+    window.addEventListener('storage',sync);
+    return()=>window.removeEventListener('storage',sync);
+  },[entries,storageKey]);
+
   function jump(index:number) {
     if(index<0||index>=queue.length||index===position)return;
     setPosition(index);
@@ -78,13 +88,16 @@ export default function RecallDialog({entries,isExamples,storageKey,initialSubje
 
   function rate(grade:RecallGrade) {
     if(!entry||!revealed)return;
-    const next={...progress};
     // Re-rating an item during the same round must not increase its streak twice.
     if(!Object.hasOwn(grades,entry.id)) {
-      next[entry.id]=reviewExample(entry,currentRecall(entry,progress),grade);
-      setProgress(next);
-      try{localStorage.setItem(storageKey,JSON.stringify(next));}
-      catch{setStorageError('Your browser could not save recall progress.');}
+      let record=reviewExample(entry,currentRecall(entry,progress),grade);
+      try {
+        const latest=loadRecallProgress(localStorage,storageKey,[entry.id]);
+        record=reviewExample(entry,currentRecall(entry,latest),grade);
+        saveRecallItem(localStorage,storageKey,entry.id,record);
+        setStorageError('');
+      } catch {setStorageError('Your browser could not save recall progress.');}
+      setProgress(previous=>({...previous,[entry.id]:record}));
       setGrades(previous=>({...previous,[entry.id]:grade}));
     }
     if(position===queue.length-1)setFinished(true);

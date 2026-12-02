@@ -38,8 +38,10 @@ test('note versions are atomic, private, restorable, and isolated by collection'
     const original={id:'history-entry',title:'Original',subjects:['Agriculture'],gsPaper:['GS II'],tags:['Water'],newsDate:'2026-11-25',contentHtml:'<p><b>Original fact</b></p>',recallQuestion:'Original question'};
     for(const collection of ['articles','examples']){
       const single=collection==='articles'?'article':'example';
-      assert.equal((await send('/api/'+collection,'POST',{[collection]:[original]})).status,200);
+      const created=await send('/api/'+collection,'POST',{[collection]:[original],includeTimestamp:true});
+      assert.equal(created.status,200);
       const first=(await send('/api/'+collection)).data[collection][0];
+      assert.equal(created.data.updatedAt,first.updatedAt);
       const path='/api/note-history?collection='+collection+'&entryId='+original.id;
       assert.equal((await send(path,'GET',null,null)).status,401);
       assert.equal((await send(path,'GET',null,'other')).status,404);

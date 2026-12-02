@@ -29,11 +29,11 @@ export async function GET(req:Request) {
   } catch(e) {return failure(e);}
 }
 export async function POST(req:Request) {
-  try { const {db,userId}=await context(req,true); const input=z.object({examples:z.array(exampleSchema).min(1).max(100),import:importMetadataSchema.optional()}).parse(await body(req));
+  try { const {db,userId}=await context(req,true); const input=z.object({examples:z.array(exampleSchema).min(1).max(100),import:importMetadataSchema.optional(),includeTimestamp:z.boolean().optional()}).parse(await body(req));
     if(input.import)return json({inserted:await recordImport(db,userId,'examples',input.examples,input.import.sourceName)});
     const now=new Date().toISOString();
     const r=await db.batch(input.examples.map(a=>db.prepare('INSERT OR IGNORE INTO examples (id,user_id,data,created_at,updated_at) VALUES (?,?,?,?,?)').bind(a.id,userId,JSON.stringify(a),now,now)));
-    return json({inserted:r.reduce((n,x)=>n+(x.meta.changes||0),0)});
+    return json({inserted:r.reduce((n,x)=>n+(x.meta.changes||0),0),...(input.includeTimestamp?{updatedAt:now}:{})});
   } catch(e) {return failure(e);}
 }
 export async function PUT(req:Request) {

@@ -23,9 +23,9 @@ export default function CompactExampleEditor({entry,onSave,onClose,onRemove,onHi
  const [dirty,setDirty]=useState(false),[saving,setSaving]=useState(false),[discard,setDiscard]=useState(false),[error,setError]=useState('');
  const textRef=useRef<HTMLDivElement>(null),selectionRef=useRef<Range|null>(null);
  const [format,setFormat]=useState({bold:false,italic:false,underline:false});
- const close=()=>{if(!saving&&!imageBusy)(dirty?setDiscard(true):onClose());};
+ const close=()=>{if(saving||imageBusy)return;if(dirty)setDiscard(true);else onClose();};
  const ref=useModal(close);
- useEffect(()=>{const previous=document.body.style.overflow;document.body.style.overflow='hidden';if(textRef.current){textRef.current.innerHTML=entry.updatedAt?initial.html:'';textRef.current.focus();}return()=>{document.body.style.overflow=previous;};},[]);
+ useEffect(()=>{const previous=document.body.style.overflow;document.body.style.overflow='hidden';if(textRef.current){textRef.current.innerHTML=entry.updatedAt?initial.html:'';textRef.current.focus();}return()=>{document.body.style.overflow=previous;};},[entry.updatedAt,initial.html]);
  useEffect(()=>{if(!dirty)return;const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
  function touch(){setDirty(true);setError('');}
  function rememberSelection(){

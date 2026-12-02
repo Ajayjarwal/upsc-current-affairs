@@ -59,3 +59,9 @@ test('image extraction supports imported URLs and captions and rejects unsafe im
  assert.deepEqual(body.images,[{src:'https://example.com/chart.png',description:'A chart'}]);
  assert.doesNotMatch(body.html,/img|onerror|chart|script/);
 });
+
+test('article search text preserves spaces between blocks and keeps inline words intact',async()=>{
+ const source=await build({entryPoints:['app/sanitize.ts'],bundle:true,write:false,format:'esm',platform:'node'});
+ const {plainText}=await import('data:text/javascript;base64,'+Buffer.from(source.outputFiles[0].text).toString('base64'));
+ assert.equal(plainText('<h2>Internal</h2><p><strong>Security</strong><br>and govern<b>ance</b></p>'),'Internal Security and governance');
+});

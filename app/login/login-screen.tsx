@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import Link from 'next/link';
 import { useTheme } from 'next-themes';
 import { ArrowRight, BookOpen, Check, Layers3, LockKeyhole, Moon, Sun } from 'lucide-react';
 
@@ -14,12 +15,13 @@ type Props = {
   errorMessage: string;
 };
 
+const subscribeToHydration = () => () => {};
+
 export default function LoginScreen({ signInHref, deskHref, signOutHref, signedInIdentity, localPreview, authReady, errorMessage }: Props) {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const [pending, setPending] = useState(false);
   useEffect(() => {
-    setMounted(true);
     const resetPending = () => setPending(false);
     window.addEventListener('pageshow', resetPending);
     return () => window.removeEventListener('pageshow', resetPending);
@@ -28,10 +30,10 @@ export default function LoginScreen({ signInHref, deskHref, signOutHref, signedI
 
   return <div className="login-page">
     <header className="login-header">
-      <a href="/" className="login-brand" aria-label="Current Affairs home">
+      <Link href="/" className="login-brand" aria-label="Current Affairs home">
         <span className="login-brand-mark"><BookOpen size={22} strokeWidth={1.6}/></span>
         <span>Current Affairs<small>YOUR UPSC DESK</small></span>
-      </a>
+      </Link>
       <button className="page-theme-toggle login-theme-toggle" role="switch" aria-label="Dark theme" aria-checked={dark} title={dark ? 'Switch to light theme' : 'Switch to dark theme'} onClick={() => setTheme(dark ? 'light' : 'dark')}>
         <span className="theme-icon-stack" aria-hidden="true"><Moon className="theme-icon-moon" size={19} strokeWidth={1.7}/><Sun className="theme-icon-sun" size={19} strokeWidth={1.7}/></span>
       </button>

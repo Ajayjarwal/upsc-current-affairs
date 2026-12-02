@@ -63,7 +63,7 @@ function ExampleRow({entry,busy,onBookmark,onEdit}:{entry:Article;busy:boolean;o
 
 export default function ExamplesBank({layout,entries,loading,busy,hasEntries,onEdit,onBookmark,onNew,onImport,onReset}:Props){
  const [cardId,setCardId]=useState<string|null>(null);
- useEffect(()=>setCardId(null),[layout]);
+
  const cardIndex=entries.findIndex(entry=>entry.id===cardId);
  const selectedCard=entries[cardIndex];
  if(loading&&!hasEntries)return <div className="examples-loading"><span className="spinner"/>Loading your examples…</div>;

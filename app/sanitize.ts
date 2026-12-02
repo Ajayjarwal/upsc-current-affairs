@@ -22,4 +22,10 @@ export function safeHtml(html:string):string {
     }
   } walk(doc.body); return doc.body.innerHTML;
 }
-export function plainText(html:string) { if(typeof document==='undefined') return ''; const d=new DOMParser().parseFromString(safeHtml(html),'text/html');return d.body.textContent || ''; }
+export function plainText(html:string) {
+  if(typeof document==='undefined') return '';
+  const doc=new DOMParser().parseFromString(safeHtml(html),'text/html');
+  const blocks=doc.querySelectorAll('p,br,h2,h3,h4,ul,ol,li,blockquote,table,tr,th,td,div,hr,figure,figcaption');
+  for(const block of blocks) { block.before(' '); block.after(' '); }
+  return (doc.body.textContent||'').replace(/\s+/g,' ').trim();
+}
