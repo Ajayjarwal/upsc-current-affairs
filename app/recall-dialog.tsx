@@ -136,6 +136,11 @@ export default function RecallDialog({entries,isExamples,storageKey,initialSubje
           <button className="button primary" onClick={()=>setQueue([])}>Choose filters</button>
         </div>
       </div>:<div className="recall-workspace">
+        <nav className="recall-heading-nav" aria-label="Recall headings">
+          <div className="recall-heading-scroll">
+            {queue.map((id,index)=><button key={id} ref={position===index?selectedHeading:undefined} aria-current={position===index?'true':undefined} onClick={()=>jump(index)}>{byId.get(id)?.title||'Unavailable item'}</button>)}
+          </div>
+        </nav>
         <div ref={reader} className="recall-scroll-reader">
           {entry&&<>
             <div className="recall-window-actions recall-actions-top">
@@ -157,11 +162,6 @@ export default function RecallDialog({entries,isExamples,storageKey,initialSubje
             </>}
           </>}
         </div>
-        <nav className="recall-heading-nav" aria-label="Recall headings">
-          <div className="recall-heading-scroll">
-            {queue.map((id,index)=><button key={id} ref={position===index?selectedHeading:undefined} aria-current={position===index?'true':undefined} onClick={()=>jump(index)}>{byId.get(id)?.title||'Unavailable item'}</button>)}
-          </div>
-        </nav>
         <footer className="recall-navigation">
           <button className="button secondary" disabled={position===0} onClick={()=>jump(position-1)}><ChevronLeft size={16}/> Previous</button>
           <button className="text-btn" onClick={()=>setFinished(true)}>End round</button>
