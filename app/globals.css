@@ -110,6 +110,7 @@
  .reading-workspace.reader-wide{grid-template-columns:minmax(0,0%) minmax(0,1fr)}
  .note-list{overflow:hidden;visibility:visible;transition:background-color .28s ease,border-color .28s ease,visibility 0s}
  .note-list-content{width:var(--notes-width);min-width:var(--notes-width);opacity:1;transform:translateX(0);transition:opacity .22s ease,transform .38s cubic-bezier(.22,1,.36,1)}
+ .note-list-items{max-height:clamp(20rem,60dvh,45rem);overflow-y:auto;overscroll-behavior-y:contain}
  .reader-wide .note-list{pointer-events:none;visibility:hidden;transition:background-color .28s ease,border-color .28s ease,visibility 0s linear .38s}
  .reader-wide .note-list-content{opacity:0;transform:translateX(-20px)}
  .reader .article{transition:max-width .38s cubic-bezier(.22,1,.36,1)}

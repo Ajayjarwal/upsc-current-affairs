@@ -40,7 +40,6 @@ export default function RecallDialog({entries,isExamples,storageKey,initialSubje
   const ref=useModal(onClose);
   const reader=useRef<HTMLDivElement>(null);
   const cueHeading=useRef<HTMLHeadingElement>(null);
-  const selectedHeading=useRef<HTMLButtonElement>(null);
   const currentDate=today();
   const yesterday=new Date(Date.parse(currentDate+'T00:00:00Z')-86400000).toISOString().slice(0,10);
   const availableMonths=[...new Set([issueMonth,...entries.map(item=>item.newsDate.slice(0,7))])].sort().reverse();
@@ -59,7 +58,6 @@ export default function RecallDialog({entries,isExamples,storageKey,initialSubje
   },[]);
   useEffect(()=>{
     if(reader.current)reader.current.scrollTop=0;
-    selectedHeading.current?.scrollIntoView({block:'nearest',inline:'nearest'});
     cueHeading.current?.focus({preventScroll:true});
   },[entry?.id,finished]);
 
@@ -136,11 +134,6 @@ export default function RecallDialog({entries,isExamples,storageKey,initialSubje
           <button className="button primary" onClick={()=>setQueue([])}>Choose filters</button>
         </div>
       </div>:<div className="recall-workspace">
-        <nav className="recall-heading-nav" aria-label="Recall headings">
-          <div className="recall-heading-scroll">
-            {queue.map((id,index)=><button key={id} ref={position===index?selectedHeading:undefined} aria-current={position===index?'true':undefined} onClick={()=>jump(index)}>{byId.get(id)?.title||'Unavailable item'}</button>)}
-          </div>
-        </nav>
         <div ref={reader} className="recall-scroll-reader">
           {entry&&<>
             <div className="recall-window-actions recall-actions-top">
