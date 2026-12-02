@@ -102,6 +102,7 @@
 /* In-place reader width toggle. */
 /* Keep both grid tracks mounted so the reader can expand in place. */
 .note-list-content{display:flex;flex-direction:column;flex:1;min-height:0}
+.note-list-size{display:none}
 .expand-reader{width:30px;height:30px}
 .expand-reader:hover{background:#e8eddf}
 [data-theme="dark"] .expand-reader:hover{background:#293c2e}
@@ -110,7 +111,12 @@
  .reading-workspace.reader-wide{grid-template-columns:minmax(0,0%) minmax(0,1fr)}
  .note-list{overflow:hidden;visibility:visible;transition:background-color .28s ease,border-color .28s ease,visibility 0s}
  .note-list-content{width:var(--notes-width);min-width:var(--notes-width);opacity:1;transform:translateX(0);transition:opacity .22s ease,transform .38s cubic-bezier(.22,1,.36,1)}
- .note-list-items{max-height:clamp(20rem,60dvh,45rem);overflow-y:auto;overscroll-behavior-y:contain}
+ .note-list-content{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+ .note-list-size{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}
+ .note-list-size input{flex:1;min-width:0;max-width:110px;accent-color:var(--accent);cursor:ew-resize}
+ .note-list-size button{margin-left:auto;text-decoration:underline;text-underline-offset:2px}
+ .note-list-track{contain:size;min-height:0}
+ .note-list-items{overflow-y:auto}
  .reader-wide .note-list{pointer-events:none;visibility:hidden;transition:background-color .28s ease,border-color .28s ease,visibility 0s linear .38s}
  .reader-wide .note-list-content{opacity:0;transform:translateX(-20px)}
  .reader .article{transition:max-width .38s cubic-bezier(.22,1,.36,1)}

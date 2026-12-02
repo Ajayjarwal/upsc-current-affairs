@@ -113,20 +113,24 @@ export default function RecallDialog({entries,isExamples,storageKey,initialSubje
         </div>
       </header>
       {!queue.length?<form className="recall-setup" onSubmit={event=>{event.preventDefault();if(pool.length)start(pool);}}>
+        <div className="recall-setup-fields">
         <fieldset><legend>Subjects</legend>
           <div className="recall-subjects">
             <label><input type="checkbox" checked={!subjects.length} onChange={()=>setSubjects([])}/> All subjects</label>
             {SUBJECTS.map(subject=><label key={subject}><input type="checkbox" checked={subjects.includes(subject)} onChange={event=>setSubjects(event.target.checked?[...subjects,subject]:subjects.filter(value=>value!==subject))}/> {subject}</label>)}
           </div>
         </fieldset>
-        <label className="field">Date<select value={dates} onChange={event=>setDates(event.target.value as RecallDates)}>
+        <fieldset className="recall-dates"><legend>Date</legend>
+        <label className="field">Period<select value={dates} onChange={event=>setDates(event.target.value as RecallDates)}>
           <option value="all">Any date</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="month">Month and year</option><option value="custom">Custom range</option>
         </select></label>
         {dates==='month'&&<label className="field">Issue month<select value={issueMonth} onChange={event=>setIssueMonth(event.target.value)}>{availableMonths.map(month=><option key={month} value={month}>{formatNewsDate(month)}</option>)}</select></label>}
         {dates==='custom'&&<div className="recall-date-range"><label className="field">From<input type="date" required value={from} max={to||undefined} onChange={event=>setFrom(event.target.value)}/></label><label className="field">To<input type="date" required value={to} min={from||undefined} onChange={event=>setTo(event.target.value)}/></label></div>}
-        <div className="recall-subjects"><label><input type="checkbox" checked={shuffle} onChange={event=>setShuffle(event.target.checked)}/> Shuffle recall</label><label><input type="checkbox" checked={onlyDue} onChange={event=>setOnlyDue(event.target.checked)}/> Due for review only</label></div>
+        </fieldset>
+        <fieldset><legend>Round options</legend><div className="recall-subjects"><label><input type="checkbox" checked={shuffle} onChange={event=>setShuffle(event.target.checked)}/> Shuffle recall</label><label><input type="checkbox" checked={onlyDue} onChange={event=>setOnlyDue(event.target.checked)}/> Due for review only</label></div></fieldset>
+        </div>
         <div className="recall-setup-footer"><span role="status">{pool.length?pool.length+' '+noun+(pool.length===1?' matches':'s match'):'No items match these filters'}</span><button className="button primary" disabled={!pool.length}>Start recall</button></div>
-      </form>:finished?<div className="recall-setup">
+      </form>:finished?<div className="recall-results">
         <h3>Round complete</h3><p>You rated {Object.keys(grades).length} of {queue.length} {noun}s.</p>
         <div className="practice-buttons">
           {!!missed.length&&<button className="button secondary" onClick={()=>start(missed)}>Practise missed items</button>}
@@ -134,26 +138,31 @@ export default function RecallDialog({entries,isExamples,storageKey,initialSubje
           <button className="button primary" onClick={()=>setQueue([])}>Choose filters</button>
         </div>
       </div>:<div className="recall-workspace">
-        <div ref={reader} className="recall-scroll-reader">
-          {entry&&<>
-            <div className="recall-window-actions recall-actions-top">
+        <div className="recall-session">
+            <div className="recall-position"><span aria-live="polite">{position+1} of {queue.length}</span><progress aria-label="Position in recall round" value={position+1} max={queue.length}/></div>
+            <div className="recall-window-actions">
               <button className="text-btn" onClick={()=>setQueue([])}>Change filters</button>
               <button className="text-btn" disabled={queue.length-position<2} onClick={()=>{
                 const remaining=queue.slice(position).flatMap(id=>{const item=byId.get(id);return item?[item]:[];});
                 setQueue([...queue.slice(0,position),...shuffleExamples(remaining).map(item=>item.id)]);
                 setRevealed(false);
               }}>Shuffle remaining</button>
-              <span aria-live="polite">{position+1} / {queue.length}</span>
             </div>
+        </div>
+        <div ref={reader} className="recall-scroll-reader">
+          {entry&&<div className="recall-item">
+            <div className={'recall-cue'+(revealed?' is-revealed':'')}>
             <h3 ref={cueHeading} tabIndex={-1} aria-live="polite">{isExamples?recallCue(entry):entry.title}</h3>
             {isExamples&&<button className="text-btn" onClick={()=>setEditing(true)}>Edit recall question</button>}
-            {!revealed?<button className="button primary recall-reveal" onClick={()=>{setRevealed(true);cueHeading.current?.focus({preventScroll:true});}}>Reveal {noun}</button>:<>
+            {!revealed&&<button className="button primary recall-reveal" onClick={()=>{setRevealed(true);cueHeading.current?.focus({preventScroll:true});}}>Reveal {noun}</button>}
+            </div>
+            {revealed&&<>
               {!isExamples&&entry.summary&&<p className="article-summary">{entry.summary}</p>}
               {example?<><p className="example-sentence" dangerouslySetInnerHTML={{__html:example.html}}/>{example.images.map((image,index)=><figure key={index}><img src={image.src} alt={image.description} loading="lazy" referrerPolicy="no-referrer"/>{image.description&&<figcaption>{image.description}</figcaption>}</figure>)}</>:<div className="prose" dangerouslySetInnerHTML={{__html:safeHtml(entry.contentHtml)}}/>}
               {(source||entry.sourceUrl)&&<p className="example-source">Source: {entry.sourceUrl?<a href={entry.sourceUrl} target="_blank" rel="noopener noreferrer">{source||'Open source'}</a>:source}</p>}
               {Object.hasOwn(grades,entry.id)?<p>Rated in this round.</p>:<div className="practice-buttons recall-grades"><button className="button secondary" onClick={()=>rate('forgot')}>Forgot</button><button className="button secondary" onClick={()=>rate('partly')}>Partly remembered</button><button className="button primary" onClick={()=>rate('remembered')}>Remembered</button></div>}
             </>}
-          </>}
+          </div>}
         </div>
         <footer className="recall-navigation">
           <button className="button secondary" disabled={position===0} onClick={()=>jump(position-1)}><ChevronLeft size={16}/> Previous</button>
